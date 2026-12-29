@@ -85,6 +85,7 @@ extension JSONDecoder {
 }
 
 \(genNonClassAccessLevel) enum AnyObjectValue: Codable {
+    case null
     case string(String)
     case int(Int)
     case double(Double)
@@ -95,7 +96,9 @@ extension JSONDecoder {
     \(genNonClassAccessLevel) init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
 
-        if let value = try? container.decode(String.self) {
+        if container.decodeNil() {
+            self = .null
+        } else if let value = try? container.decode(String.self) {
             self = .string(value)
         } else if let value = try? container.decode(Int.self) {
             self = .int(value)
@@ -115,6 +118,8 @@ extension JSONDecoder {
     \(genNonClassAccessLevel) func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         switch self {
+        case .null:
+            try container.encodeNil()
         case .string(let value):
             try container.encode(value)
         case .int(let value):
